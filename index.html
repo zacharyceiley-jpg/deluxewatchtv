@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b14">
+  <title>Deluxe Watch Admin</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main id="login-screen" class="login-wrap">
+    <section class="login-card">
+      <div class="brand"><b>DELUXE</b> <span>WATCH</span></div>
+      <p class="eyebrow">CONTENT MANAGEMENT</p>
+      <h1>Admin sign in</h1>
+      <p class="muted">Sign in with an authorised Deluxe Watch admin account.</p>
+      <form id="login-form">
+        <label>Email<input id="email" type="email" autocomplete="username" required></label>
+        <label>Password<input id="password" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">Sign in</button>
+      </form>
+      <p id="login-message" class="message" role="status"></p>
+      <p class="tiny">The project publishable key is not an admin password. Access is checked against your Supabase admin list.</p>
+    </section>
+  </main>
+
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <div class="brand"><b>DELUXE</b> <span>WATCH</span><small>ADMIN</small></div>
+      <div class="top-actions"><span id="signed-in-user" class="muted"></span><button id="logout" class="quiet">Sign out</button></div>
+    </header>
+    <div class="layout">
+      <aside class="sidebar">
+        <button class="nav active" data-view="library">▦ &nbsp; Library</button>
+        <button class="nav" data-view="movies">＋ &nbsp; Add movie</button>
+        <button class="nav" data-view="shows">＋ &nbsp; Add TV show</button>
+        <button class="nav" data-view="episodes">＋ &nbsp; Add episode</button>
+      </aside>
+      <section class="content">
+        <div id="status" class="status hidden" role="status"></div>
+
+        <section id="view-library" class="view">
+          <p class="eyebrow">YOUR CATALOGUE</p><h1>Media library</h1>
+          <div class="toolbar"><div class="tabs"><button class="tab active" data-library="movies">Movies</button><button class="tab" data-library="shows">TV Shows</button></div><button id="refresh" class="quiet">Refresh library ↻</button></div>
+          <div id="library-list" class="media-grid"></div>
+        </section>
+
+        <section id="view-movies" class="view hidden">
+          <p class="eyebrow">CATALOGUE MANAGEMENT</p><h1 id="movie-heading">Add a movie</h1>
+          <form id="movie-form" class="editor">
+            <input id="movie-id" type="hidden">
+            <label>Movie title<input id="movie-name" required maxlength="180" placeholder="Movie name"></label>
+            <label>Description<textarea id="movie-description" rows="3" placeholder="A short description"></textarea></label>
+            <label>Release year<input id="movie-year" type="number" min="1888" max="2200" placeholder="2026"></label>
+            <label>Poster image<input id="movie-poster" type="file" accept="image/*"></label>
+            <label>Video file<input id="movie-video" type="file" accept="video/*"></label>
+            <p class="hint">Large video uploads depend on your Supabase Storage limits and network connection. Keep uploads to media you own or are licensed to distribute.</p>
+            <div class="form-actions"><button class="primary" type="submit">Save movie</button><button id="movie-cancel" class="quiet" type="button">Clear</button></div>
+          </form>
+        </section>
+
+        <section id="view-shows" class="view hidden">
+          <p class="eyebrow">SERIES MANAGEMENT</p><h1>Add a TV show</h1>
+          <form id="show-form" class="editor">
+            <label>Show title<input id="show-name" required maxlength="180"></label>
+            <label>Description<textarea id="show-description" rows="3"></textarea></label>
+            <label>Release year<input id="show-year" type="number" min="1888" max="2200"></label>
+            <label>Poster image<input id="show-poster" type="file" accept="image/*"></label>
+            <button class="primary" type="submit">Create TV show</button>
+          </form>
+        </section>
+
+        <section id="view-episodes" class="view hidden">
+          <p class="eyebrow">EPISODE MANAGEMENT</p><h1>Add a season or episode</h1>
+          <form id="season-form" class="editor compact">
+            <h2>Create season</h2>
+            <label>TV show<select id="season-show" required></select></label>
+            <label>Season number<input id="season-number" type="number" min="1" required></label>
+            <label>Season name (optional)<input id="season-name" placeholder="Season 1"></label>
+            <button class="primary" type="submit">Create season</button>
+          </form>
+          <form id="episode-form" class="editor compact">
+            <h2>Upload episode</h2>
+            <label>Season<select id="episode-season" required></select></label>
+            <label>Episode number<input id="episode-number" type="number" min="1" required></label>
+            <label>Episode title<input id="episode-name" required maxlength="180"></label>
+            <label>Description<textarea id="episode-description" rows="2"></textarea></label>
+            <label>Episode video<input id="episode-video" type="file" accept="video/*" required></label>
+            <label>Episode image (optional)<input id="episode-image" type="file" accept="image/*"></label>
+            <button class="primary" type="submit">Upload episode</button>
+          </form>
+        </section>
+      </section>
+    </div>
+  </div>
+</body>
+</html>
