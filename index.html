@@ -63,12 +63,12 @@
 
         <section id="view-shows" class="view hidden">
           <p class="eyebrow">SERIES MANAGEMENT</p><h1>Add a TV show</h1>
-          <form id="show-form" class="editor">
+          <form id="show-form" class="editor">\n            <input id="show-id" type="hidden">
             <label>Show title<input id="show-name" required maxlength="180"></label>
             <label>Description<textarea id="show-description" rows="3"></textarea></label>
             <label>Release year<input id="show-year" type="number" min="1888" max="2200"></label>
             <label>Poster image<input id="show-poster" type="file" accept="image/*"></label>
-            <button class="primary" type="submit">Create TV show</button>
+            <div class="form-actions"><button id="show-save" class="primary" type="submit">Create TV show</button><button id="show-cancel" class="quiet" type="button">Clear</button></div>
           </form>
         </section>
 
