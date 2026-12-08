@@ -95,3 +95,10 @@ using (bucket_id = 'deluxe-watch-media' and public.dw_is_admin());
 -- After creating your admin account, run this separately:
 -- insert into public.dw_admins (user_id)
 -- values ('REPLACE-WITH-AUTH-USER-UUID');
+
+
+-- API grants required for the browser client; RLS still controls which rows/actions are allowed.
+grant select on public.dw_movies, public.dw_shows, public.dw_seasons, public.dw_episodes to anon, authenticated;
+grant insert, update, delete on public.dw_movies, public.dw_shows, public.dw_seasons, public.dw_episodes to authenticated;
+grant select on public.dw_admins to authenticated;
+grant usage on schema public to anon, authenticated;
