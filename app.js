@@ -17,10 +17,56 @@
     return value.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70) || "untitled";
   }
   function ext(file) { return (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g,""); }
+  const MAX_VIDEO_BYTES = 800 * 1024 * 1024;
+  const TUS_ENDPOINT = "https://eixwaavbpuqllhenoagz.storage.supabase.co/storage/v1/upload/resumable";
+
   async function upload(file, path) {
     if (!file) return null;
-    const {error} = await db.storage.from(BUCKET).upload(path,file,{upsert:true,contentType:file.type || undefined});
-    if (error) throw error;
+    const isVideo = file.type.startsWith("video/");
+    if (isVideo && file.size > MAX_VIDEO_BYTES) {
+      throw new Error("Video is too large. Deluxe Watch allows a maximum of 800 MB per movie or episode.");
+    }
+
+    // Use normal uploads for small files. Large videos use TUS so interrupted
+    // transfers can resume and progress can be displayed.
+    if (!isVideo || file.size <= 6 * 1024 * 1024) {
+      const {error} = await db.storage.from(BUCKET).upload(path,file,{upsert:true,contentType:file.type || undefined});
+      if (error) throw error;
+      return path;
+    }
+
+    if (!window.tus?.Upload) throw new Error("The resumable upload library did not load. Refresh the page and try again.");
+    const {data:{session},error:sessionError} = await db.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (!session) throw new Error("Your admin session expired. Sign in again.");
+
+    await new Promise((resolve,reject) => {
+      const tusUpload = new window.tus.Upload(file, {
+        endpoint: TUS_ENDPOINT,
+        chunkSize: 6 * 1024 * 1024,
+        retryDelays: [0, 1000, 3000, 5000, 10000],
+        headers: {
+          authorization: "Bearer " + session.access_token,
+          apikey: SUPABASE_PUBLISHABLE_KEY,
+          "x-upsert": "true"
+        },
+        metadata: {
+          bucketName: BUCKET,
+          objectName: path,
+          contentType: file.type || "application/octet-stream",
+          cacheControl: "3600"
+        },
+        onError: reject,
+        onProgress: (sent,total) => {
+          const percent = Math.round((sent / total) * 100);
+          const status = $("status");
+          status.textContent = "Uploading " + file.name + " — " + percent + "%";
+          status.classList.remove("hidden","error");
+        },
+        onSuccess: resolve
+      });
+      tusUpload.start();
+    });
     return path;
   }
   function publicURL(path) {
