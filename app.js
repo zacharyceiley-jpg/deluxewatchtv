@@ -105,8 +105,9 @@
       $("movie-heading").textContent="Edit movie";switchView("movies");
     }else{
       const x=shows.find(v=>v.id===id);if(!x)return;
-      $("show-name").value=x.name||"";$("show-description").value=x.description||"";$("show-year").value=x.release_year||"";
-      switchView("shows");message("To edit a show, update its details and save it using the edit option in the next dashboard update. Existing show records are not overwritten here.");
+      $("show-id").value=x.id;$("show-name").value=x.name||"";$("show-description").value=x.description||"";$("show-year").value=x.release_year||"";
+      $("show-save").textContent="Save changes";$("show-cancel").classList.remove("hidden");
+      switchView("shows");
     }
   }
   async function deleteItem(id){
@@ -134,13 +135,20 @@
       message("Movie saved.");await loadLibrary();switchView("library");
     }catch(err){message(errorText(err),true);}finally{btn.disabled=false;}
   });
+  $("show-cancel").addEventListener("click",()=>{
+    $("show-form").reset();$("show-id").value="";$("show-save").textContent="Create TV show";
+  });
   $("show-form").addEventListener("submit",async e=>{
     e.preventDefault();const btn=e.submitter;btn.disabled=true;
     try{
-      const name=$("show-name").value.trim(),slug=safeName(name),file=$("show-poster").files[0];
-      const poster_path=file?await upload(file,"tv/"+slug+"/poster."+ext(file)):null;
-      const {error}=await db.from("dw_shows").insert({name,description:$("show-description").value.trim()||null,release_year:$("show-year").value?Number($("show-year").value):null,poster_path});
-      if(error)throw error;$("show-form").reset();message("TV show created.");await loadLibrary();switchView("library");
+      const id=$("show-id").value,name=$("show-name").value.trim(),slug=safeName(name),file=$("show-poster").files[0];
+      const old=shows.find(x=>x.id===id);
+      const poster_path=file?await upload(file,"tv/"+slug+"/poster."+ext(file)):(old?.poster_path||null);
+      const record={name,description:$("show-description").value.trim()||null,release_year:$("show-year").value?Number($("show-year").value):null,poster_path};
+      const result=id?await db.from("dw_shows").update(record).eq("id",id):await db.from("dw_shows").insert(record);
+      if(result.error)throw result.error;
+      $("show-form").reset();$("show-id").value="";$("show-save").textContent="Create TV show";
+      message(id?"TV show updated.":"TV show created.");await loadLibrary();switchView("library");
     }catch(err){message(errorText(err),true);}finally{btn.disabled=false;}
   });
   async function loadShowsAndSeasons(){
