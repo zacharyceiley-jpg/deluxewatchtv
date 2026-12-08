@@ -7,6 +7,7 @@
   <title>Deluxe Watch Admin</title>
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4/dist/tus.min.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -56,7 +57,7 @@
             <label>Release year<input id="movie-year" type="number" min="1888" max="2200" placeholder="2026"></label>
             <label>Poster image<input id="movie-poster" type="file" accept="image/*"></label>
             <label>Video file<input id="movie-video" type="file" accept="video/*"></label>
-            <p class="hint">Large video uploads depend on your Supabase Storage limits and network connection. Keep uploads to media you own or are licensed to distribute.</p>
+            <p class="hint">Maximum video size: 800 MB per movie or episode. Large uploads use resumable transfer. Your Supabase global and bucket limits must both allow at least 800 MB. Upload only media you own or are licensed to distribute.</p>
             <div class="form-actions"><button class="primary" type="submit">Save movie</button><button id="movie-cancel" class="quiet" type="button">Clear</button></div>
           </form>
         </section>
